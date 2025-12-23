@@ -202,7 +202,7 @@ export const HomeScreen: React.FC = () => {
 
                             <TouchableOpacity
                                 style={styles.actionButton}
-                                onPress={() => Alert.alert('Ölçüm Ekle', 'Bu özellik yakında eklenecek!')}
+                                onPress={() => navigation.navigate('Profile', { openMeasurementModal: true })}
                             >
                                 <Text style={styles.actionIcon}>📏</Text>
                                 <View style={styles.actionContent}>

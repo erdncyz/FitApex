@@ -10,6 +10,8 @@ import {
     TextInput,
     Modal,
 } from 'react-native';
+import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useAuth } from '../contexts/AuthContext';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
@@ -18,9 +20,14 @@ import { COLORS, FONTS, SPACING } from '../constants/theme';
 import { doc, updateDoc, collection, addDoc, query, where, orderBy, limit, getDocs } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { updateProfile, updateEmail, updatePassword } from 'firebase/auth';
-import { BodyMeasurements } from '../types';
+import { BodyMeasurements, MainTabParamList } from '../types';
+
+type ProfileScreenRouteProp = RouteProp<MainTabParamList, 'Profile'>;
+type ProfileScreenNavigationProp = BottomTabNavigationProp<MainTabParamList, 'Profile'>;
 
 export const ProfileScreen: React.FC = () => {
+    const route = useRoute<ProfileScreenRouteProp>();
+    const navigation = useNavigation<ProfileScreenNavigationProp>();
     const { user, firebaseUser, logout } = useAuth();
     const [isEditModalVisible, setIsEditModalVisible] = useState(false);
     const [isPasswordModalVisible, setIsPasswordModalVisible] = useState(false);
@@ -57,6 +64,15 @@ export const ProfileScreen: React.FC = () => {
     useEffect(() => {
         loadLatestMeasurement();
     }, [user]);
+
+    // Check if we should open measurement modal from navigation params
+    useEffect(() => {
+        if (route.params?.openMeasurementModal) {
+            setIsMeasurementModalVisible(true);
+            // Reset the param to avoid reopening on subsequent renders
+            navigation.setParams({ openMeasurementModal: undefined });
+        }
+    }, [route.params?.openMeasurementModal]);
 
     const loadLatestMeasurement = async () => {
         if (!user) return;
@@ -482,156 +498,166 @@ export const ProfileScreen: React.FC = () => {
             <Modal
                 visible={isMeasurementModalVisible}
                 animationType="slide"
-                transparent={true}
+                presentationStyle="pageSheet"
                 onRequestClose={() => setIsMeasurementModalVisible(false)}
             >
-                <View style={styles.modalOverlay}>
-                    <ScrollView contentContainerStyle={styles.modalScrollContent}>
-                        <View style={styles.modalContent}>
-                            <Text style={styles.modalTitle}>Ölçüm Ekle</Text>
+                <SafeAreaView style={styles.modalContainer}>
+                    <View style={styles.modalHeader}>
+                        <Text style={styles.modalTitle}>Ölçüm Ekle</Text>
+                        <TouchableOpacity
+                            onPress={() => setIsMeasurementModalVisible(false)}
+                            style={styles.modalCloseButton}
+                        >
+                            <Text style={styles.modalCloseText}>✕</Text>
+                        </TouchableOpacity>
+                    </View>
 
-                            <Text style={styles.sectionLabel}>Temel Ölçümler *</Text>
-                            <View style={styles.inputRow}>
-                                <Input
-                                    label="Boy (cm)"
-                                    value={measurements.height}
-                                    onChangeText={(text) => setMeasurements({ ...measurements, height: text })}
-                                    placeholder="175"
-                                    keyboardType="numeric"
-                                    style={styles.halfInput}
-                                />
-                                <Input
-                                    label="Kilo (kg)"
-                                    value={measurements.weight}
-                                    onChangeText={(text) => setMeasurements({ ...measurements, weight: text })}
-                                    placeholder="75"
-                                    keyboardType="numeric"
-                                    style={styles.halfInput}
-                                />
-                            </View>
-
-                            <Text style={styles.sectionLabel}>Vücut Ölçüleri (cm)</Text>
-                            <View style={styles.inputRow}>
-                                <Input
-                                    label="Boyun"
-                                    value={measurements.neck}
-                                    onChangeText={(text) => setMeasurements({ ...measurements, neck: text })}
-                                    placeholder="38"
-                                    keyboardType="numeric"
-                                    style={styles.halfInput}
-                                />
-                                <Input
-                                    label="Omuz"
-                                    value={measurements.shoulders}
-                                    onChangeText={(text) => setMeasurements({ ...measurements, shoulders: text })}
-                                    placeholder="110"
-                                    keyboardType="numeric"
-                                    style={styles.halfInput}
-                                />
-                            </View>
-
-                            <View style={styles.inputRow}>
-                                <Input
-                                    label="Göğüs"
-                                    value={measurements.chest}
-                                    onChangeText={(text) => setMeasurements({ ...measurements, chest: text })}
-                                    placeholder="100"
-                                    keyboardType="numeric"
-                                    style={styles.halfInput}
-                                />
-                                <Input
-                                    label="Bel"
-                                    value={measurements.waist}
-                                    onChangeText={(text) => setMeasurements({ ...measurements, waist: text })}
-                                    placeholder="85"
-                                    keyboardType="numeric"
-                                    style={styles.halfInput}
-                                />
-                            </View>
-
-                            <View style={styles.inputRow}>
-                                <Input
-                                    label="Kalça"
-                                    value={measurements.hips}
-                                    onChangeText={(text) => setMeasurements({ ...measurements, hips: text })}
-                                    placeholder="95"
-                                    keyboardType="numeric"
-                                    style={styles.halfInput}
-                                />
-                                <Input
-                                    label="Biceps"
-                                    value={measurements.biceps}
-                                    onChangeText={(text) => setMeasurements({ ...measurements, biceps: text })}
-                                    placeholder="35"
-                                    keyboardType="numeric"
-                                    style={styles.halfInput}
-                                />
-                            </View>
-
-                            <View style={styles.inputRow}>
-                                <Input
-                                    label="Ön Kol"
-                                    value={measurements.forearm}
-                                    onChangeText={(text) => setMeasurements({ ...measurements, forearm: text })}
-                                    placeholder="28"
-                                    keyboardType="numeric"
-                                    style={styles.halfInput}
-                                />
-                                <Input
-                                    label="Uyluk"
-                                    value={measurements.thigh}
-                                    onChangeText={(text) => setMeasurements({ ...measurements, thigh: text })}
-                                    placeholder="55"
-                                    keyboardType="numeric"
-                                    style={styles.halfInput}
-                                />
-                            </View>
-
-                            <View style={styles.inputRow}>
-                                <Input
-                                    label="Baldır"
-                                    value={measurements.calf}
-                                    onChangeText={(text) => setMeasurements({ ...measurements, calf: text })}
-                                    placeholder="38"
-                                    keyboardType="numeric"
-                                    style={styles.halfInput}
-                                />
-                                <Input
-                                    label="Yağ Oranı (%)"
-                                    value={measurements.bodyFat}
-                                    onChangeText={(text) => setMeasurements({ ...measurements, bodyFat: text })}
-                                    placeholder="15"
-                                    keyboardType="numeric"
-                                    style={styles.halfInput}
-                                />
-                            </View>
-
+                    <ScrollView
+                        style={styles.modalScrollView}
+                        contentContainerStyle={styles.modalScrollContent}
+                        showsVerticalScrollIndicator={true}
+                    >
+                        <Text style={styles.sectionLabel}>Temel Ölçümler *</Text>
+                        <View style={styles.inputRow}>
                             <Input
-                                label="Notlar"
-                                value={measurements.notes}
-                                onChangeText={(text) => setMeasurements({ ...measurements, notes: text })}
-                                placeholder="Ek notlar..."
-                                multiline
-                                numberOfLines={3}
+                                label="Boy (cm)"
+                                value={measurements.height}
+                                onChangeText={(text) => setMeasurements({ ...measurements, height: text })}
+                                placeholder="175"
+                                keyboardType="numeric"
+                                style={styles.halfInput}
                             />
+                            <Input
+                                label="Kilo (kg)"
+                                value={measurements.weight}
+                                onChangeText={(text) => setMeasurements({ ...measurements, weight: text })}
+                                placeholder="75"
+                                keyboardType="numeric"
+                                style={styles.halfInput}
+                            />
+                        </View>
 
-                            <View style={styles.modalButtons}>
-                                <Button
-                                    title="İptal"
-                                    onPress={() => setIsMeasurementModalVisible(false)}
-                                    variant="outline"
-                                    style={styles.modalButton}
-                                />
-                                <Button
-                                    title="Kaydet"
-                                    onPress={handleAddMeasurement}
-                                    loading={loading}
-                                    style={styles.modalButton}
-                                />
-                            </View>
+                        <Text style={styles.sectionLabel}>Vücut Ölçüleri (cm)</Text>
+                        <View style={styles.inputRow}>
+                            <Input
+                                label="Boyun"
+                                value={measurements.neck}
+                                onChangeText={(text) => setMeasurements({ ...measurements, neck: text })}
+                                placeholder="38"
+                                keyboardType="numeric"
+                                style={styles.halfInput}
+                            />
+                            <Input
+                                label="Omuz"
+                                value={measurements.shoulders}
+                                onChangeText={(text) => setMeasurements({ ...measurements, shoulders: text })}
+                                placeholder="110"
+                                keyboardType="numeric"
+                                style={styles.halfInput}
+                            />
+                        </View>
+
+                        <View style={styles.inputRow}>
+                            <Input
+                                label="Göğüs"
+                                value={measurements.chest}
+                                onChangeText={(text) => setMeasurements({ ...measurements, chest: text })}
+                                placeholder="100"
+                                keyboardType="numeric"
+                                style={styles.halfInput}
+                            />
+                            <Input
+                                label="Bel"
+                                value={measurements.waist}
+                                onChangeText={(text) => setMeasurements({ ...measurements, waist: text })}
+                                placeholder="85"
+                                keyboardType="numeric"
+                                style={styles.halfInput}
+                            />
+                        </View>
+
+                        <View style={styles.inputRow}>
+                            <Input
+                                label="Kalça"
+                                value={measurements.hips}
+                                onChangeText={(text) => setMeasurements({ ...measurements, hips: text })}
+                                placeholder="95"
+                                keyboardType="numeric"
+                                style={styles.halfInput}
+                            />
+                            <Input
+                                label="Biceps"
+                                value={measurements.biceps}
+                                onChangeText={(text) => setMeasurements({ ...measurements, biceps: text })}
+                                placeholder="35"
+                                keyboardType="numeric"
+                                style={styles.halfInput}
+                            />
+                        </View>
+
+                        <View style={styles.inputRow}>
+                            <Input
+                                label="Ön Kol"
+                                value={measurements.forearm}
+                                onChangeText={(text) => setMeasurements({ ...measurements, forearm: text })}
+                                placeholder="28"
+                                keyboardType="numeric"
+                                style={styles.halfInput}
+                            />
+                            <Input
+                                label="Uyluk"
+                                value={measurements.thigh}
+                                onChangeText={(text) => setMeasurements({ ...measurements, thigh: text })}
+                                placeholder="55"
+                                keyboardType="numeric"
+                                style={styles.halfInput}
+                            />
+                        </View>
+
+                        <View style={styles.inputRow}>
+                            <Input
+                                label="Baldır"
+                                value={measurements.calf}
+                                onChangeText={(text) => setMeasurements({ ...measurements, calf: text })}
+                                placeholder="38"
+                                keyboardType="numeric"
+                                style={styles.halfInput}
+                            />
+                            <Input
+                                label="Yağ Oranı (%)"
+                                value={measurements.bodyFat}
+                                onChangeText={(text) => setMeasurements({ ...measurements, bodyFat: text })}
+                                placeholder="15"
+                                keyboardType="numeric"
+                                style={styles.halfInput}
+                            />
+                        </View>
+
+                        <Input
+                            label="Notlar"
+                            value={measurements.notes}
+                            onChangeText={(text) => setMeasurements({ ...measurements, notes: text })}
+                            placeholder="Ek notlar..."
+                            multiline
+                            numberOfLines={3}
+                        />
+
+                        <View style={styles.modalButtons}>
+                            <Button
+                                title="İptal"
+                                onPress={() => setIsMeasurementModalVisible(false)}
+                                variant="outline"
+                                style={styles.modalButton}
+                            />
+                            <Button
+                                title="Kaydet"
+                                onPress={handleAddMeasurement}
+                                loading={loading}
+                                style={styles.modalButton}
+                            />
                         </View>
                     </ScrollView>
-                </View>
+                </SafeAreaView>
             </Modal>
         </SafeAreaView>
     );
@@ -761,17 +787,15 @@ const styles = StyleSheet.create({
     },
     modalOverlay: {
         flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: SPACING.lg,
+        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+        justifyContent: 'flex-end',
     },
     modalContent: {
         backgroundColor: COLORS.card,
         borderRadius: 16,
         padding: SPACING.xl,
         width: '100%',
-        maxWidth: 400,
+        maxWidth: 500,
     },
     modalTitle: {
         fontSize: FONTS.xl,
@@ -783,7 +807,8 @@ const styles = StyleSheet.create({
     modalButtons: {
         flexDirection: 'row',
         gap: SPACING.md,
-        marginTop: SPACING.md,
+        marginTop: SPACING.lg,
+        marginBottom: SPACING.md,
     },
     modalButton: {
         flex: 1,
@@ -811,9 +836,36 @@ const styles = StyleSheet.create({
         color: COLORS.primary,
     },
     modalScrollContent: {
-        flexGrow: 1,
-        justifyContent: 'center',
         padding: SPACING.lg,
+        paddingBottom: SPACING.xxl,
+    },
+    modalContainer: {
+        flex: 1,
+        backgroundColor: COLORS.background,
+    },
+    modalHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        padding: SPACING.lg,
+        borderBottomWidth: 1,
+        borderBottomColor: COLORS.border,
+    },
+    modalCloseButton: {
+        width: 32,
+        height: 32,
+        borderRadius: 16,
+        backgroundColor: COLORS.surface,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    modalCloseText: {
+        fontSize: 20,
+        color: COLORS.text,
+        fontWeight: '600',
+    },
+    modalScrollView: {
+        flex: 1,
     },
     sectionLabel: {
         fontSize: FONTS.md,
