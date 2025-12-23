@@ -6,15 +6,22 @@ import {
     SafeAreaView,
     ScrollView,
     TouchableOpacity,
+    Alert,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useAuth } from '../contexts/AuthContext';
 import { Card } from '../components/Card';
 import { COLORS, FONTS, SPACING } from '../constants/theme';
 import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
 import { db } from '../services/firebase';
+import { MainTabParamList } from '../types';
+
+type HomeScreenNavigationProp = BottomTabNavigationProp<MainTabParamList, 'Home'>;
 
 export const HomeScreen: React.FC = () => {
     const { user } = useAuth();
+    const navigation = useNavigation<HomeScreenNavigationProp>();
     const [stats, setStats] = useState({
         totalClients: 0,
         activePrograms: 0,
@@ -147,7 +154,10 @@ export const HomeScreen: React.FC = () => {
 
                     {user?.role === 'trainer' ? (
                         <>
-                            <TouchableOpacity style={styles.actionButton}>
+                            <TouchableOpacity
+                                style={styles.actionButton}
+                                onPress={() => navigation.navigate('Clients')}
+                            >
                                 <Text style={styles.actionIcon}>👥</Text>
                                 <View style={styles.actionContent}>
                                     <Text style={styles.actionTitle}>Danışanlarım</Text>
@@ -155,7 +165,10 @@ export const HomeScreen: React.FC = () => {
                                 </View>
                             </TouchableOpacity>
 
-                            <TouchableOpacity style={styles.actionButton}>
+                            <TouchableOpacity
+                                style={styles.actionButton}
+                                onPress={() => navigation.navigate('Programs')}
+                            >
                                 <Text style={styles.actionIcon}>📋</Text>
                                 <View style={styles.actionContent}>
                                     <Text style={styles.actionTitle}>Program Oluştur</Text>
@@ -163,7 +176,10 @@ export const HomeScreen: React.FC = () => {
                                 </View>
                             </TouchableOpacity>
 
-                            <TouchableOpacity style={styles.actionButton}>
+                            <TouchableOpacity
+                                style={styles.actionButton}
+                                onPress={() => navigation.navigate('Progress')}
+                            >
                                 <Text style={styles.actionIcon}>📊</Text>
                                 <View style={styles.actionContent}>
                                     <Text style={styles.actionTitle}>Raporlar</Text>
@@ -173,7 +189,10 @@ export const HomeScreen: React.FC = () => {
                         </>
                     ) : (
                         <>
-                            <TouchableOpacity style={styles.actionButton}>
+                            <TouchableOpacity
+                                style={styles.actionButton}
+                                onPress={() => navigation.navigate('Programs')}
+                            >
                                 <Text style={styles.actionIcon}>🏋️</Text>
                                 <View style={styles.actionContent}>
                                     <Text style={styles.actionTitle}>Antrenman Başlat</Text>
@@ -181,7 +200,10 @@ export const HomeScreen: React.FC = () => {
                                 </View>
                             </TouchableOpacity>
 
-                            <TouchableOpacity style={styles.actionButton}>
+                            <TouchableOpacity
+                                style={styles.actionButton}
+                                onPress={() => Alert.alert('Ölçüm Ekle', 'Bu özellik yakında eklenecek!')}
+                            >
                                 <Text style={styles.actionIcon}>📏</Text>
                                 <View style={styles.actionContent}>
                                     <Text style={styles.actionTitle}>Ölçüm Ekle</Text>
@@ -189,7 +211,10 @@ export const HomeScreen: React.FC = () => {
                                 </View>
                             </TouchableOpacity>
 
-                            <TouchableOpacity style={styles.actionButton}>
+                            <TouchableOpacity
+                                style={styles.actionButton}
+                                onPress={() => navigation.navigate('Progress')}
+                            >
                                 <Text style={styles.actionIcon}>📈</Text>
                                 <View style={styles.actionContent}>
                                     <Text style={styles.actionTitle}>İlerleme</Text>

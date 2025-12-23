@@ -40,6 +40,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+            console.log('Auth state changed:', firebaseUser?.email);
             setFirebaseUser(firebaseUser);
 
             if (firebaseUser) {
@@ -47,15 +48,41 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
                     const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
                     if (userDoc.exists()) {
                         const userData = userDoc.data() as User;
+                        console.log('User data from Firestore:', userData);
                         setUser({
                             ...userData,
                             id: firebaseUser.uid,
                         });
+                    } else {
+                        // Firestore'da kullanıcı verisi yoksa, temel bilgilerle user oluştur
+                        console.log('User not found in Firestore, creating basic user');
+                        const basicUser: User = {
+                            id: firebaseUser.uid,
+                            email: firebaseUser.email || '',
+                            name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User',
+                            role: 'client', // Varsayılan rol
+                            createdAt: new Date(),
+                            updatedAt: new Date(),
+                        };
+                        setUser(basicUser);
+                        // Firestore'a da kaydet
+                        await setDoc(doc(db, 'users', firebaseUser.uid), basicUser);
                     }
                 } catch (error) {
                     console.error('Error fetching user data:', error);
+                    // Hata durumunda bile temel user oluştur
+                    const basicUser: User = {
+                        id: firebaseUser.uid,
+                        email: firebaseUser.email || '',
+                        name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User',
+                        role: 'client',
+                        createdAt: new Date(),
+                        updatedAt: new Date(),
+                    };
+                    setUser(basicUser);
                 }
             } else {
+                console.log('No firebase user');
                 setUser(null);
             }
 

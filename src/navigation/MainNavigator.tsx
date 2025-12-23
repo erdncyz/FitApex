@@ -1,17 +1,43 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { HomeScreen } from '../screens/HomeScreen';
+import { ProfileScreen } from '../screens/ProfileScreen';
 import { MainTabParamList } from '../types';
 import { COLORS, FONTS } from '../constants/theme';
-import { Text } from 'react-native';
+import { Text, View, SafeAreaView, StyleSheet } from 'react-native';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 // Placeholder screens - will be implemented
-const ClientsScreen = () => <Text style={{ color: COLORS.text }}>Clients Screen</Text>;
-const ProgramsScreen = () => <Text style={{ color: COLORS.text }}>Programs Screen</Text>;
-const ProgressScreen = () => <Text style={{ color: COLORS.text }}>Progress Screen</Text>;
-const ProfileScreen = () => <Text style={{ color: COLORS.text }}>Profile Screen</Text>;
+const ClientsScreen = () => (
+    <SafeAreaView style={styles.container}>
+        <View style={styles.content}>
+            <Text style={styles.emoji}>👥</Text>
+            <Text style={styles.title}>Danışanlar</Text>
+            <Text style={styles.subtitle}>Yakında eklenecek</Text>
+        </View>
+    </SafeAreaView>
+);
+
+const ProgramsScreen = () => (
+    <SafeAreaView style={styles.container}>
+        <View style={styles.content}>
+            <Text style={styles.emoji}>📋</Text>
+            <Text style={styles.title}>Programlar</Text>
+            <Text style={styles.subtitle}>Yakında eklenecek</Text>
+        </View>
+    </SafeAreaView>
+);
+
+const ProgressScreen = () => (
+    <SafeAreaView style={styles.container}>
+        <View style={styles.content}>
+            <Text style={styles.emoji}>📊</Text>
+            <Text style={styles.title}>İlerleme</Text>
+            <Text style={styles.subtitle}>Yakında eklenecek</Text>
+        </View>
+    </SafeAreaView>
+);
 
 export const MainNavigator = () => {
     return (
@@ -77,3 +103,30 @@ export const MainNavigator = () => {
         </Tab.Navigator>
     );
 };
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: COLORS.background,
+    },
+    content: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 20,
+    },
+    emoji: {
+        fontSize: 64,
+        marginBottom: 16,
+    },
+    title: {
+        fontSize: FONTS.xxl,
+        fontWeight: '700',
+        color: COLORS.text,
+        marginBottom: 8,
+    },
+    subtitle: {
+        fontSize: FONTS.md,
+        color: COLORS.textSecondary,
+    },
+});
