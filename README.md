@@ -1,97 +1,227 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# 💪 FitApex - Personal Trainer & Fitness Tracking App
 
-# Getting Started
+FitApex, personal trainer'lar ve sporcular için geliştirilmiş kapsamlı bir fitness takip uygulamasıdır. React Native ile geliştirilmiş olup iOS, Android ve Web platformlarında çalışır.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## 🎯 Özellikler
 
-## Step 1: Start Metro
+### Personal Trainer'lar İçin
+- ✅ Danışan yönetimi
+- ✅ Vücut ölçümlerini kaydetme (boy, kilo, vücut ölçüleri)
+- ✅ Özel antrenman programları oluşturma
+- ✅ Günlük antrenman takibi
+- ✅ Set, tekrar ve ağırlık kayıtları
+- ✅ Aylık ilerleme raporları
+- ✅ Danışan performans analizi
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+### Sporcular İçin
+- ✅ Kişisel antrenman takibi
+- ✅ Vücut ölçümlerini kaydetme
+- ✅ Antrenman geçmişi
+- ✅ İlerleme grafikleri
+- ✅ Hedef takibi
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## 🛠️ Teknolojiler
 
-```sh
-# Using npm
-npm start
+- **React Native 0.83.1** - Cross-platform mobil uygulama geliştirme
+- **TypeScript** - Tip güvenliği
+- **Firebase** - Backend ve veritabanı
+  - Authentication - Kullanıcı kimlik doğrulama
+  - Firestore - NoSQL veritabanı
+  - Storage - Dosya depolama
+- **React Navigation** - Navigasyon yönetimi
+- **React Native Chart Kit** - Grafik ve raporlama
 
-# OR using Yarn
-yarn start
+## 📦 Kurulum
+
+### Gereksinimler
+- Node.js 18+
+- npm veya yarn
+- React Native geliştirme ortamı ([Kurulum Rehberi](https://reactnative.dev/docs/environment-setup))
+- Firebase projesi
+
+### Adımlar
+
+1. **Projeyi klonlayın**
+```bash
+cd FitApex
 ```
 
-## Step 2: Build and run your app
+2. **Bağımlılıkları yükleyin**
+```bash
+npm install
+```
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+3. **Firebase Yapılandırması**
 
-### Android
+`src/services/firebase.ts` dosyasındaki Firebase yapılandırmasını kendi Firebase projenizin bilgileriyle güncelleyin:
 
-```sh
-# Using npm
+```typescript
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+```
+
+4. **iOS için (sadece macOS)**
+```bash
+cd ios
+pod install
+cd ..
+```
+
+5. **Uygulamayı çalıştırın**
+
+**Android:**
+```bash
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+**iOS:**
+```bash
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+**Web:**
+```bash
+npm run web
+```
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## 📱 Uygulama Yapısı
 
-## Step 3: Modify your app
+```
+FitApex/
+├── src/
+│   ├── components/       # Yeniden kullanılabilir bileşenler
+│   │   ├── Button.tsx
+│   │   ├── Input.tsx
+│   │   └── Card.tsx
+│   ├── screens/          # Ekranlar
+│   │   ├── LoginScreen.tsx
+│   │   ├── RegisterScreen.tsx
+│   │   └── HomeScreen.tsx
+│   ├── navigation/       # Navigasyon yapılandırması
+│   │   ├── RootNavigator.tsx
+│   │   ├── AuthNavigator.tsx
+│   │   └── MainNavigator.tsx
+│   ├── contexts/         # React Context'ler
+│   │   └── AuthContext.tsx
+│   ├── services/         # Servisler (Firebase vb.)
+│   │   └── firebase.ts
+│   ├── types/            # TypeScript tipleri
+│   │   └── index.ts
+│   ├── constants/        # Sabitler ve tema
+│   │   └── theme.ts
+│   └── utils/            # Yardımcı fonksiyonlar
+├── App.tsx               # Ana uygulama dosyası
+└── package.json
+```
 
-Now that you have successfully run the app, let's make changes!
+## 🎨 Tema ve Tasarım
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+Uygulama modern, karanlık tema ile tasarlanmıştır:
+- **Ana Renk:** Turuncu (#FF6B35)
+- **İkincil Renk:** Turkuaz (#4ECDC4)
+- **Arka Plan:** Koyu siyah (#0F0F0F)
+- **Kartlar:** Koyu gri (#252525)
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+## 🔥 Firebase Firestore Yapısı
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+### Collections
 
-## Congratulations! :tada:
+**users**
+```javascript
+{
+  id: string,
+  email: string,
+  name: string,
+  role: 'trainer' | 'client',
+  trainerId?: string,  // client için
+  clients?: string[],  // trainer için
+  createdAt: timestamp,
+  updatedAt: timestamp
+}
+```
 
-You've successfully run and modified your React Native App. :partying_face:
+**measurements**
+```javascript
+{
+  id: string,
+  userId: string,
+  date: timestamp,
+  height: number,
+  weight: number,
+  neck?: number,
+  shoulders?: number,
+  chest?: number,
+  waist?: number,
+  hips?: number,
+  biceps?: number,
+  forearm?: number,
+  thigh?: number,
+  calf?: number,
+  bodyFat?: number,
+  notes?: string
+}
+```
 
-### Now what?
+**programs**
+```javascript
+{
+  id: string,
+  name: string,
+  clientId: string,
+  trainerId: string,
+  startDate: timestamp,
+  endDate?: timestamp,
+  isActive: boolean,
+  days: [
+    {
+      id: string,
+      dayName: string,
+      dayOfWeek: number,
+      exercises: [
+        {
+          id: string,
+          name: string,
+          muscleGroup: string,
+          sets: number,
+          reps: number | string,
+          restTime?: number,
+          notes?: string
+        }
+      ]
+    }
+  ]
+}
+```
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+**workoutLogs**
+```javascript
+{
+  id: string,
+  userId: string,
+  programId: string,
+  dayId: string,
+  date: timestamp,
+  completed: boolean,
+  duration?: number,
+  exercises: [
+    {
+      exerciseId: string,
+      exerciseName: string,
+      sets: [
+        {
+          setNumber: number,
+          weight: number,
+          reps: number,
+          completed: boolean
+        }
+      ]
+    }
+  ]
+}
+```
